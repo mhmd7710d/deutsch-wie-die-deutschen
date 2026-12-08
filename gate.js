@@ -39,6 +39,7 @@
     if (!session) return null;
     state.session = session;
     state.email = session.user ? session.user.email || "" : "";
+    state.userId = session.user ? session.user.id || "" : "";
     T.session = Date.now() - t0;
     var member = await isMember(c);
     T.member = member;
@@ -96,6 +97,56 @@
   /* where a blocked visitor can reach the owner */
   var WA_URL = "https://wa.me/201040428475";
   var WA_NUMBER = "+20 104 042 8475";
+
+  /* The buyer's code: the id of the account they just made. He adds it to the
+     members list instead of the address, so access follows the account, not a
+     typed email. */
+  function myCode() { return state.userId || ""; }
+
+  function waLink() {
+    var txt = "أهلاً، أنا مشترك في كورس Deutsch wie die Deutschen." +
+      (state.email ? " الإيميل: " + state.email + "." : "") +
+      (myCode() ? " الكود: " + myCode() + "." : "") +
+      " رقم تحويل إنستاباي: ";
+    return WA_URL + "?text=" + encodeURIComponent(txt);
+  }
+
+  function fallbackCopy(t) {
+    try {
+      var ta = document.createElement("textarea");
+      ta.value = t; ta.setAttribute("readonly", "");
+      ta.style.position = "fixed"; ta.style.top = "-1000px";
+      document.body.appendChild(ta); ta.select();
+      document.execCommand("copy");
+      document.body.removeChild(ta);
+    } catch (e) {}
+  }
+
+  function codeBox() {
+    var wrap = el("div");
+    wrap.setAttribute("style", "margin:12px 0 6px;text-align:center");
+    var label = el("div", null, "الكود بتاعك — ابعته لصاحب الكورس");
+    label.setAttribute("style", "font-size:13px;color:#5b6b73;margin-bottom:6px");
+    wrap.appendChild(label);
+    var row = el("div");
+    row.setAttribute("style", "display:flex;gap:8px;align-items:stretch;justify-content:center;direction:ltr");
+    var code = el("code", null, myCode());
+    code.setAttribute("style", "flex:1 1 auto;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px;line-height:1.5;background:#f3efe7;border:1px dashed #c9bda8;border-radius:10px;padding:10px 12px;word-break:break-all;text-align:left;color:#143a4b");
+    row.appendChild(code);
+    var copy = el("button", null, "نسخ");
+    copy.type = "button";
+    copy.setAttribute("style", "flex:0 0 auto;background:#12615e;color:#fff;border:0;border-radius:10px;padding:0 14px;font-size:13px;font-family:inherit;cursor:pointer");
+    copy.addEventListener("click", function () {
+      var t = myCode();
+      var done = function () { copy.textContent = "اتنسخ"; setTimeout(function () { copy.textContent = "نسخ"; }, 1800); };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(t).then(done, function () { fallbackCopy(t); done(); });
+      } else { fallbackCopy(t); done(); }
+    });
+    row.appendChild(copy);
+    wrap.appendChild(row);
+    return wrap;
+  }
   var WA_PATH = "M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z";
   var WA_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="currentColor"><path d="' + WA_PATH + '"/></svg>';
 
@@ -228,13 +279,43 @@
 
   function closeModal() { ui.overlay.setAttribute("hidden", ""); }
 
+  function showWelcome() {
+    ui.overlay.removeAttribute("hidden");
+    ui.modal.innerHTML = "";
+    var h = el("h2", "kh-title", "حسابك اتعمل");
+    var p = el("p", "kh-sub", "ابعت الكود ده لصاحب الكورس على واتساب وهو هيضيفك، وبعدها اعمل تحديث للصفحة وهتلاقي الـ" + CFG.totalStories + " قصة مفتوحة.");
+    var code = codeBox();
+    var hint = el("p", "kh-sub", "ولو دفعت خلاص، ابعت مع الكود رقم التحويل (من تطبيق إنستاباي) عشان يلاقيه بسرعة.");
+    var wa = el("a", "kh-wa-btn");
+    wa.href = waLink();
+    wa.target = "_blank";
+    wa.rel = "noopener noreferrer";
+    wa.setAttribute("aria-label", "كلّم صاحب الكورس على واتساب " + WA_NUMBER);
+    wa.innerHTML = WA_SVG + '<span class="kh-wa-txt">كلّم صاحب الكورس على واتساب<span class="kh-wa-num">' + WA_NUMBER + "</span></span>";
+    var b = el("button", "kh-submit", "تمام");
+    b.type = "button";
+    b.addEventListener("click", function () { location.reload(); });
+    var close = el("button", "kh-close", "×");
+    close.type = "button";
+    close.addEventListener("click", function () { location.reload(); });
+    ui.modal.appendChild(h);
+    ui.modal.appendChild(p);
+    ui.modal.appendChild(code);
+    ui.modal.appendChild(hint);
+    ui.modal.appendChild(wa);
+    ui.modal.appendChild(b);
+    ui.modal.appendChild(close);
+  }
+
   function showBlocked() {
     ui.overlay.removeAttribute("hidden");
     ui.modal.innerHTML = "";
     var h = el("h2", "kh-title", "الإيميل ده لسه مش مفعّل");
-    var p = el("p", "kh-sub", "الحساب " + (state.email || "") + " مش مضاف للكورس الكامل. كلّم صاحب الكورس عشان يضيف إيميلك، وبعد كده سجّل الدخول تاني.");
+    var p = el("p", "kh-sub", "الحساب " + (state.email || "") + " مش مضاف للكورس الكامل. ابعت الكود اللي تحت لصاحب الكورس على واتساب وهو هيضيفك، وبعدها اعمل تحديث للصفحة.");
+    var code = codeBox();
+    var hint = el("p", "kh-sub", "ولو حوّلت خلاص، ابعت مع الكود رقم التحويل (من تطبيق إنستاباي) عشان يلاقيه بسرعة.");
     var wa = el("a", "kh-wa-btn");
-    wa.href = WA_URL;
+    wa.href = waLink();
     wa.target = "_blank";
     wa.rel = "noopener noreferrer";
     wa.setAttribute("aria-label", "كلّم صاحب الكورس على واتساب " + WA_NUMBER);
@@ -244,14 +325,16 @@
       '<span class="kh-pl-title">الكورس كامل — <bdi dir="ltr">90</bdi> قصة</span>' +
       '<span class="kh-pl-main"><bdi dir="ltr">500</bdi> جنيه</span>' +
       '<span class="kh-pl-offer">أول <bdi dir="ltr">5</bdi> مشتركين: <bdi dir="ltr">300</bdi> جنيه</span>';
-    var b = el("button", "kh-submit", "تمام");
+    var b = el("button", "kh-submit", "حدّث الصفحة");
     b.type = "button";
-    b.addEventListener("click", closeModal);
+    b.addEventListener("click", function () { location.reload(); });
     var close = el("button", "kh-close", "×");
     close.type = "button";
     close.addEventListener("click", closeModal);
     ui.modal.appendChild(h);
     ui.modal.appendChild(p);
+    ui.modal.appendChild(code);
+    ui.modal.appendChild(hint);
     ui.modal.appendChild(price);
     ui.modal.appendChild(wa);
     ui.modal.appendChild(b);
@@ -312,7 +395,10 @@
           var r = await sb().auth.signUp({ email: email.value.trim(), password: pass.value });
           if (r.error) throw r.error;
           if (r.data && r.data.session) {
-            location.reload();
+            state.session = r.data.session;
+            state.email = r.data.session.user ? r.data.session.user.email || email.value.trim() : email.value.trim();
+            state.userId = r.data.session.user ? r.data.session.user.id || "" : "";
+            showWelcome();
             return;
           }
           msg.className = "kh-msg kh-ok";
