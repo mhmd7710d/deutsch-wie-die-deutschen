@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+        <meta name="color-scheme" content="light" />
+        <title>Deutsch wie die Deutschen — قصص ألمانية قصيرة</title>
+        <meta name="description" content="ألماني من الصفر، قصة كل يوم. اسمع، جاوب، وقول العبارات بصوتك." />
+        <style>
+            html,
+            body {
+                margin: 0;
+                background: #fff;
+            }
+        </style>
+        <script>
+            // Small router shim so the page runs on its own, outside the File viewer.
+            window.instinctFile = {
+                initialRoute: decodeURIComponent(location.hash.slice(1) || "/"),
+                route: function (path) {
+                    if (typeof path === "string" && path.charAt(0) === "/" && path.length <= 2048) {
+                        history.replaceState(null, "", "#" + encodeURI(path));
+                    }
+                },
+                asset: function (value) {
+                    return value;
+                },
+                request: function () {
+                    return Promise.resolve({ status: "unavailable" });
+                },
+            };
+        </script>
+        <link rel="stylesheet" href="main.css?v=mxesgo7y" />
+            <link rel="stylesheet" href="gate.css?v=mxesgo7y" />
+        <link rel="stylesheet" href="typography.css?v=mxesgo7y" />
+    </head>
+    <body>
+        <div id="root"></div>
+        <script src="vendor/supabase.js?v=mxesgo7y"></script>
+        <script src="gate.js?v=mxesgo7y"></script>
+    </body>
+</html>
