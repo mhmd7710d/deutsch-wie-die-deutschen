@@ -86,12 +86,52 @@
     return { stories: stories, audio: audio, clips: clips, member: true };
   }
 
+  /* main.js keeps the quiz answers in component state and never resets the
+     scroll container, so the next story reused the previous answers and kept
+     the old scroll. Patch the bundle on its way in: key the story view by id
+     (fresh state for every story) and reset the scroll before paint. */
+  function patchMain(src) {
+    var a = "(0, import_jsx_runtime27.jsx)(StoryView, { story })";
+    var b = "    (0, import_react30.useEffect)(() => {\n" +
+      "      try {\n" +
+      "        localStorage.setItem(\"khs-last\", String(story.id));\n" +
+      "      } catch (e2) {\n" +
+      "      }\n" +
+      "    }, [story.id]);";
+    if (src.indexOf(a) < 0 || src.indexOf(b) < 0) return null;
+    var out = src.replace(a, "(0, import_jsx_runtime27.jsx)(StoryView, { story, key: story.id })");
+    var reset = b + "\n" +
+      "    (0, import_react30.useLayoutEffect)(() => {\n" +
+      "      const resetScroll = () => {\n" +
+      "        try { window.scrollTo(0, 0); } catch (e4) {}\n" +
+      "        if (document.documentElement) document.documentElement.scrollTop = 0;\n" +
+      "        if (document.body) document.body.scrollTop = 0;\n" +
+      "        const nodes = document.querySelectorAll(\"*\");\n" +
+      "        for (let i = 0; i < nodes.length; i++) { if (nodes[i].scrollTop) nodes[i].scrollTop = 0; }\n" +
+      "      };\n" +
+      "      resetScroll();\n" +
+      "      const t = setTimeout(resetScroll, 60);\n" +
+      "      return () => clearTimeout(t);\n" +
+      "    }, [story.id]);";
+    return out.replace(b, reset);
+  }
+
   function bootApp() {
     if (document.getElementById("kh-main-script")) return;
     var s = document.createElement("script");
     s.id = "kh-main-script";
-    s.src = "main.js" + (CFG.assetVersion ? "?v=" + CFG.assetVersion : "");
-    document.body.appendChild(s);
+    var url = "main.js" + (CFG.assetVersion ? "?v=" + CFG.assetVersion : "");
+    function plain() { s.src = url; document.body.appendChild(s); }
+    try {
+      fetch(url, { credentials: "same-origin" }).then(function (r) {
+        if (!r.ok) throw new Error("main.js fetch failed");
+        return r.text();
+      }).then(function (src) {
+        var out = patchMain(src);
+        s.src = out ? URL.createObjectURL(new Blob([out], { type: "text/javascript" })) : url;
+        document.body.appendChild(s);
+      }).catch(plain);
+    } catch (e) { plain(); }
   }
 
   /* where a blocked visitor can reach the owner */
