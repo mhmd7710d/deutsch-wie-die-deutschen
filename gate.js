@@ -210,7 +210,7 @@
     box.id = "kh-price";
     box.className = "kh-price";
     box.innerHTML =
-      '<p class="kh-price-title">الكورس كامل — <bdi dir="ltr">90</bdi> قصة</p>' +
+      '<p class="kh-price-title">الكورس كامل — <bdi dir="ltr">100</bdi> قصة</p>' +
       '<p class="kh-price-main"><bdi dir="ltr">500</bdi> جنيه</p>' +
       '<p class="kh-price-offer">أول <bdi dir="ltr">5</bdi> مشتركين: <bdi dir="ltr">300</bdi> جنيه</p>' +
       '<a class="kh-price-cta" href="' + WA_URL + '" target="_blank" rel="noopener noreferrer" ' +
@@ -362,7 +362,7 @@
     wa.innerHTML = WA_SVG + '<span class="kh-wa-txt">كلّم صاحب الكورس على واتساب<span class="kh-wa-num">' + WA_NUMBER + "</span></span>";
     var price = el("div", "kh-price-line kh-price-mini");
     price.innerHTML =
-      '<span class="kh-pl-title">الكورس كامل — <bdi dir="ltr">90</bdi> قصة</span>' +
+      '<span class="kh-pl-title">الكورس كامل — <bdi dir="ltr">100</bdi> قصة</span>' +
       '<span class="kh-pl-main"><bdi dir="ltr">500</bdi> جنيه</span>' +
       '<span class="kh-pl-offer">أول <bdi dir="ltr">5</bdi> مشتركين: <bdi dir="ltr">300</bdi> جنيه</span>';
     var b = el("button", "kh-submit", "حدّث الصفحة");
