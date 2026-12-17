@@ -89,8 +89,8 @@
         var t = (n.textContent || "").trim();
         if (t.indexOf("·") < 0 || t.indexOf("←") < 0) continue;
         if (!/\d+\s*\S*\s*·/.test(t)) continue;
-        if (t.indexOf(max) >= 0 && t.indexOf(min) >= 0) {
-          n.textContent = t.replace(/\S+\s*←\s*\S+$/, min + " ← " + max);
+        if (/[AB]\d\.\d\s*←\s*[AB]\d\.\d\s*$/.test(t)) {
+          n.textContent = t.replace(/[AB]\d\.\d\s*←\s*[AB]\d\.\d\s*$/, min + " ← " + max);
           return;
         }
       }
