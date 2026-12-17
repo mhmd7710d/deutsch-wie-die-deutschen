@@ -163,7 +163,7 @@
     var row = el("div", "qz-next");
     var b = el("button", "qz-btn", prev && prev.done ? "ابدأ من الأول" : "ابدأ الأسئلة");
     b.type = "button";
-    b.onclick = function () { st.idx = 0; st.answers = []; renderQuestion(); };
+    b.onclick = function () { st.idx = 0; st.answers = []; st.started = true; renderQuestion(); };
     row.appendChild(b);
     box.appendChild(row);
     paint(box);
@@ -337,7 +337,7 @@
     var row = el("div", "qz-next");
     var again = el("button", "qz-btn ghost", "أعد الأسئلة");
     again.type = "button";
-    again.onclick = function () { st.idx = 0; st.answers = []; renderQuestion(); };
+    again.onclick = function () { st.idx = 0; st.answers = []; st.started = true; renderQuestion(); };
     row.appendChild(again);
     var nxt = payload.id + 1;
     if (IDS[nxt]) {
@@ -374,35 +374,56 @@
     card = null; payload = null; st = null; clips = {};
   }
 
+  var currentId = 0, prevProg = null;
+
+  function attach() {
+    var b = findBuiltIn();
+    if (!b) return false;
+    builtIn = b;
+    card = el("div", "qz-card");
+    card.setAttribute("data-qz", String(currentId));
+    b.style.display = "none";
+    b.parentNode.insertBefore(card, b.nextSibling);
+    if (st && st.qs && st.started) {
+      if (st.idx < st.qs.length) renderQuestion(); else renderSpeak();
+    } else if (st && st.qs) {
+      renderStart(prevProg);
+    } else {
+      card.innerHTML = '<p class="qz-msg">بنحمّل الأسئلة…</p>';
+    }
+    return true;
+  }
+
   function boot() {
     keepHeader();
     var id = routeId();
-    teardown();
+    if (id !== currentId) { teardown(); st = null; payload = null; prevProg = null; currentId = id || 0; }
     if (!id || !IDS[id]) return;
     var tries = 0;
     (function wait() {
-      var b = findBuiltIn();
-      if (!b) {
-        if (tries++ < 25) return setTimeout(wait, 300);
-        return;
-      }
-      builtIn = b;
-      card = el("div", "qz-card");
-      card.setAttribute("data-qz", String(id));
-      b.style.display = "none";
-      b.parentNode.insertBefore(card, b.nextSibling);
-      card.innerHTML = '<p class="qz-msg">بنحمّل الأسئلة…</p>';
+      if (!attach()) { if (tries++ < 25) return setTimeout(wait, 300); return; }
+      if (payload) return;
       getStory(id).then(function (p) {
         if (!p || !p.q2 || !p.q2.length) { teardown(); return; }
         payload = p;
-        st = { idx: 0, answers: [], qs: p.q2 };
+        st = { idx: 0, answers: [], qs: p.q2, started: false };
         return getProg(id, uid()).then(function (prev) {
+          prevProg = prev;
           renderStart(prev);
           return signClips(id).then(function (c) { clips = c || {}; });
         });
-      }).catch(function () { card.innerHTML = '<p class="qz-msg">مش قادر أحمّل الأسئلة دلوقتي. جرّب تحديث الصفحة.</p>'; });
+      }).catch(function () { if (card) card.innerHTML = '<p class="qz-msg">مش قادر أحمّل الأسئلة دلوقتي. جرّب تحديث الصفحة.</p>'; });
     })();
   }
+
+  /* React re-renders the story view after audio signing; if that wipes our card,
+     put it back without losing the answers already given. */
+  setInterval(function () {
+    if (!currentId || !IDS[currentId]) return;
+    if (document.querySelector('.qz-card')) return;
+    if (!document.querySelector('.file-group-label')) return;
+    attach();
+  }, 900);
 
   window.addEventListener("hashchange", function () { setTimeout(boot, 400); });
   if (document.readyState === "complete" || document.readyState === "interactive") setTimeout(boot, 1200);
