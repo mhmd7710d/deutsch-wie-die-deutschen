@@ -1,0 +1,39 @@
+/* Batch 2 quiz — same palette and card language as the course. */
+.qz-card{background:#fff;border:1px solid #ece4d6;border-radius:18px;padding:18px 18px 16px;margin:22px 0 0;box-shadow:0 1px 0 rgba(20,58,75,.03)}
+.qz-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+.qz-kicker{font-size:12.5px;color:#12615e;font-weight:700}
+.qz-count{font-size:12.5px;color:#5b6b73}
+.qz-bar{height:7px;background:#efe8db;border-radius:99px;overflow:hidden;margin:0 0 16px}
+.qz-bar > i{display:block;height:100%;background:#12615e;border-radius:99px;transition:width .25s ease}
+.qz-q{font-size:17px;line-height:1.65;color:#143a4b;margin:0 0 14px;font-weight:600}
+.qz-opts{display:flex;flex-direction:column;gap:9px}
+.qz-opt{display:block;width:100%;text-align:right;background:#faf7f2;border:1px solid #e6ddcc;border-radius:12px;padding:12px 14px;font:inherit;font-size:15px;color:#143a4b;cursor:pointer;line-height:1.5}
+.qz-opt:hover:not(:disabled){border-color:#12615e}
+.qz-opt:disabled{cursor:default;opacity:.9}
+.qz-opt.is-right{background:#e8f5ec;border-color:#2f8f52;color:#1d6b3c;font-weight:600}
+.qz-opt.is-wrong{background:#fdeceb;border-color:#c0392b;color:#a3301f}
+.qz-opt.de{direction:ltr;text-align:left;font-size:15.5px}
+.qz-fb{margin:14px 0 0;padding:12px 14px;border-radius:12px;font-size:14px;line-height:1.7}
+.qz-fb.ok{background:#eef7f0;border:1px solid #bfe0c8;color:#1d6b3c}
+.qz-fb.no{background:#fdf0ef;border:1px solid #f0c9c4;color:#8f2c1e}
+.qz-fb b{font-weight:700}
+.qz-next{margin-top:14px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.qz-btn{background:#12615e;color:#fff;border:0;border-radius:11px;padding:11px 16px;font:inherit;font-size:14.5px;cursor:pointer}
+.qz-btn.ghost{background:#f3efe7;color:#143a4b;border:1px solid #e0d6c4}
+.qz-btn.small{padding:8px 12px;font-size:13px}
+.qz-sent{margin-top:10px;font-size:13px;color:#5b6b73;direction:ltr;text-align:left;background:#f7f4ee;border-radius:10px;padding:9px 11px}
+.qz-audio{display:flex;align-items:center;gap:10px;margin:0 0 14px}
+.qz-play{background:#143a4b;color:#fff;border:0;border-radius:11px;padding:11px 15px;font:inherit;font-size:14px;cursor:pointer}
+.qz-note{font-size:12.5px;color:#5b6b73}
+.qz-input{width:100%;box-sizing:border-box;border:1px solid #e6ddcc;border-radius:12px;padding:12px 14px;font:inherit;font-size:15px;background:#faf7f2;color:#143a4b}
+.qz-input:focus{outline:2px solid #12615e;outline-offset:1px}
+.qz-end{text-align:center;padding:6px 0 2px}
+.qz-score{font-size:34px;font-weight:800;color:#12615e;line-height:1.1;margin:6px 0 2px}
+.qz-score-sub{font-size:14px;color:#5b6b73;margin-bottom:14px}
+.qz-msg{font-size:15px;color:#143a4b;line-height:1.7;margin:0 0 12px}
+.qz-words{font-size:13.5px;color:#5b6b73;line-height:1.8;margin:0 0 14px}
+.qz-phrase{display:flex;align-items:center;justify-content:space-between;gap:10px;border-bottom:1px solid #f0eadf;padding:9px 0}
+.qz-phrase span{font-size:15px;color:#143a4b;direction:ltr;text-align:left}
+.qz-rec{display:flex;gap:8px;align-items:center;margin-top:12px;flex-wrap:wrap}
+.qz-hl{background:#fff3c4;border-radius:6px;box-shadow:0 0 0 4px #fff3c4}
+@media (max-width:520px){.qz-card{padding:15px 14px 14px;border-radius:16px}.qz-q{font-size:16px}.qz-score{font-size:30px}}
