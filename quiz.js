@@ -71,7 +71,7 @@
   function fixHeader() {
     try {
       var all = (window.__KH_GATE__ && window.__KH_GATE__.stories) || [];
-      if (!all.length) return;
+      if (!all.length) return false;
       var seen = {}, max = null, min = null;
       all.forEach(function (s) {
         var lv = s && s.level;
@@ -81,7 +81,7 @@
         if (min === null || LEVELS.indexOf(lv) < LEVELS.indexOf(min)) min = lv;
         if (max === null || LEVELS.indexOf(lv) > LEVELS.indexOf(max)) max = lv;
       });
-      if (!min || !max || min === max) return;
+      if (!min || !max || min === max) return false;
       var nodes = document.querySelectorAll("p,span,div");
       for (var i = 0; i < nodes.length; i++) {
         var n = nodes[i];
@@ -91,10 +91,19 @@
         if (!/\d+\s*\S*\s*·/.test(t)) continue;
         if (/[AB]\d\.\d\s*←\s*[AB]\d\.\d\s*$/.test(t)) {
           n.textContent = t.replace(/[AB]\d\.\d\s*←\s*[AB]\d\.\d\s*$/, min + " ← " + max);
-          return;
+          return true;
         }
       }
     } catch (e) { }
+    return false;
+  }
+  function keepHeader() {
+    var n = 0;
+    var t = setInterval(function () {
+      n += 1;
+      if (fixHeader() || n > 40) clearInterval(t);
+    }, 1500);
+    fixHeader();
   }
 
   function norm(s) { return (s || "").toLowerCase().replace(/[.,!?;:«»"']/g, " ").replace(/\s+/g, " ").trim(); }
@@ -366,8 +375,7 @@
   }
 
   function boot() {
-    fixHeader();
-    [2000, 5000, 9000].forEach(function (ms) { setTimeout(fixHeader, ms); });
+    keepHeader();
     var id = routeId();
     teardown();
     if (!id || !IDS[id]) return;
