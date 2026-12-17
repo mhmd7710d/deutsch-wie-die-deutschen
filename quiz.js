@@ -419,10 +419,11 @@
   /* React re-renders the story view after audio signing; if that wipes our card,
      put it back without losing the answers already given. */
   setInterval(function () {
-    if (!currentId || !IDS[currentId]) return;
+    var id = routeId();
+    if (!id || !IDS[id]) return;
     if (document.querySelector('.qz-card')) return;
     if (!document.querySelector('.file-group-label')) return;
-    attach();
+    boot();
   }, 900);
 
   window.addEventListener("hashchange", function () { setTimeout(boot, 400); });
