@@ -64,10 +64,10 @@
   }
 
 
-  /* The page header prints the level of the last story in the list, which now
-     reads "A1.1 ← A1.2" although the course runs to B1.2. Fix the range from
-     the levels actually loaded. */
-  var LEVELS = ["A1.1", "A1.2", "A2.1", "A2.2", "B1.1", "B1.2"];
+  /* The page header prints the level range from the levels actually loaded.
+     The site now shows A1 only, so A1.1 and A1.2 are the only levels that count;
+     higher levels stay in the database but must never widen the header. */
+  var LEVELS = ["A1.1", "A1.2"];
   function fixHeader() {
     try {
       var all = (window.__KH_GATE__ && window.__KH_GATE__.stories) || [];
